@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research App Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #f9fafb; }
+    h1 { color: #2563eb; }
+    #results { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Research Paper Finder</h1>
+  <p>Type a keyword and fetch scientific papers (demo version).</p>
+  
+  <input id="keyword" type="text" placeholder="Enter keyword..." />
+  <button onclick="search()">Search</button>
+  
+  <div id="results"></div>
+  
+  <script>
+    async function search() {
+      const kw = document.getElementById("keyword").value;
+      const resDiv = document.getElementById("results");
+      resDiv.innerHTML = "Searching for <b>" + kw + "</b>...";
+
+      // Example API call: Semantic Scholar (no key needed for basic)
+      const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(kw)}&limit=5&fields=title,authors,year,url`;
+      
+      try {
+        const resp = await fetch(url);
+        const data = await resp.json();
+
+        if (!data.data || data.data.length === 0) {
+          resDiv.innerHTML = "No results found.";
+          return;
+        }
+
+        resDiv.innerHTML = data.data.map(p => `
+          <div style="margin-bottom:1rem;">
+            <b>${p.title}</b><br/>
+            ${p.authors.map(a => a.name).join(", ")} (${p.year})<br/>
+            <a href="${p.url}" target="_blank">View Paper</a>
+          </div>
+        `).join("");
+      } catch (e) {
+        resDiv.innerHTML = "Error fetching results.";
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>
